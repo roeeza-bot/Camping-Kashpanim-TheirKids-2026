@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>קמפינג — מי מביא מה</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f4f3ef;direction:rtl;padding:1rem;min-height:100vh}
+.w{max-width:680px;margin:0 auto}
+.top{margin-bottom:1rem}
+.top h1{font-size:22px;font-weight:500;color:#1a1a1a}
+.top p{font-size:13px;color:#888;margin-top:4px}
+.sync-bar{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;margin-bottom:1rem;font-size:13px;border:1px solid #e0dfd8;background:#fff}
+.sync-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:background .3s}
+.sync-dot.live{background:#1D9E75;animation:pulse 2s infinite}
+.sync-dot.loading{background:#BA7517}
+.sync-dot.err{background:#D85A30}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-label{flex:1;color:#666}
+.sync-time{font-size:12px;color:#aaa}
+.who-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.who-label{font-size:13px;color:#888;flex-shrink:0}
+.who-btn{font-size:13px;padding:5px 13px;border-radius:99px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#666;transition:all .15s}
+.who-btn:hover{background:#f4f3ef}
+.who-btn.active{border-color:transparent;color:#fff}
+.alert{background:#FAECE7;border:1px solid #D85A30;border-radius:10px;padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:#714027}
+.alert i{font-size:17px;color:#D85A30;flex-shrink:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.stat{background:#fff;border-radius:10px;padding:10px;text-align:center;border:1px solid #e0dfd8}
+.sn{font-size:22px;font-weight:500;color:#1a1a1a}
+.sl{font-size:11px;color:#aaa;margin-top:2px}
+.prog-wrap{background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:1rem;border:1px solid #e0dfd8}
+.prog-top{display:flex;justify-content:space-between;font-size:12px;color:#aaa;margin-bottom:7px}
+.prog-track{height:7px;background:#f0efe8;border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:#1D9E75;border-radius:99px;transition:width .3s}
+.sec{margin-bottom:8px;border:1px solid #e0dfd8;border-radius:12px;overflow:hidden;background:#fff}
+.sec-head{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;background:#f8f7f3;user-select:none}
+.sec-head:hover{background:#f0efe8}
+.sh-icon{font-size:17px;color:#aaa}
+.sh-title{font-size:14px;font-weight:500;flex:1;color:#1a1a1a}
+.sh-badge{font-size:11px;color:#888;background:#fff;border:1px solid #e0dfd8;padding:2px 8px;border-radius:99px}
+.sh-chev{font-size:15px;color:#aaa;transition:transform .2s}
+.sh-chev.open{transform:rotate(180deg)}
+.items{display:none}
+.items.open{display:block}
+.item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid #f0efe8;flex-wrap:wrap}
+.item:hover{background:#fafaf8}
+.cb{width:19px;height:19px;border-radius:5px;border:1.5px solid #ccc;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cb.on{background:#1D9E75;border-color:#1D9E75}
+.cb.on i{color:#fff;font-size:12px}
+.it{font-size:13px;flex:1;color:#1a1a1a;min-width:90px}
+.it.done{text-decoration:line-through;color:#bbb}
+.qty{font-size:12px;color:#aaa;white-space:nowrap}
+.warn{font-size:11px;color:#993C1D;background:#FAECE7;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.wagyu{font-size:11px;color:#633806;background:#FAEEDA;padding:2px 7px;border-radius:99px;white-space:nowrap;border:1px solid #EF9F27}
+.owner-chip{font-size:12px;padding:3px 11px;border-radius:99px;border:none;color:#fff;cursor:pointer;white-space:nowrap}
+.take-btn{font-size:12px;padding:3px 11px;border-radius:99px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#888;white-space:nowrap}
+.take-btn:hover{background:#f4f3ef}
+.del-btn{background:none;border:none;cursor:pointer;color:#ccc;font-size:14px;padding:2px 4px;flex-shrink:0}
+.del-btn:hover{color:#D85A30}
+.people-row{display:flex;gap:5px;flex-wrap:wrap;width:100%;padding-top:4px}
+.add-row{display:flex;align-items:center;gap:8px;padding:9px 14px;border-top:1px solid #f0efe8;background:#fafaf8}
+.add-input{flex:1;font-size:13px;border:1px solid #ddd;border-radius:8px;padding:6px 10px;background:#fff;color:#1a1a1a;outline:none;direction:rtl}
+.add-input:focus{border-color:#1D9E75}
+.add-qty{width:72px;font-size:13px;border:1px solid #ddd;border-radius:8px;padding:6px 8px;background:#fff;color:#1a1a1a;outline:none;direction:rtl}
+.add-qty:focus{border-color:#1D9E75}
+.add-ok{font-size:13px;padding:6px 12px;border-radius:8px;border:none;background:#1D9E75;color:#fff;cursor:pointer}
+.add-ok:hover{background:#0F6E56}
+.summary-wrap{margin-top:1rem;border:1px solid #e0dfd8;border-radius:12px;overflow:hidden;background:#fff}
+.summary-head{background:#f8f7f3;padding:11px 14px;font-size:14px;font-weight:500;color:#1a1a1a;display:flex;align-items:center;gap:8px}
+.person-block{padding:12px 14px;border-top:1px solid #f0efe8}
+.pname{font-size:13px;font-weight:500;margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.pavatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.pitems{display:flex;flex-wrap:wrap;gap:6px}
+.pitag{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid #e0dfd8;background:#f8f7f3;color:#1a1a1a}
+.nobody{font-size:13px;color:#aaa;padding:12px 14px;border-top:1px solid #f0efe8}
+.reset{width:100%;margin-top:1rem;padding:10px;font-size:13px;background:#fff;border:1px solid #ddd;border-radius:10px;cursor:pointer;color:#888}
+.reset:hover{background:#f4f3ef}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top">
+    <h1><i class="ti ti-campfire"></i> מזון לקמפינג</h1>
+    <p>6 מבוגרים · 5 ילדים · לילה אחד — בחר את שמך וסמן מה אתה מביא</p>
+  </div>
+
+  <div class="sync-bar">
+    <div class="sync-dot loading" id="sync-dot"></div>
+    <span class="sync-label" id="sync-label">מתחבר...</span>
+    <span class="sync-time" id="sync-time"></span>
+  </div>
+
+  <div class="who-row">
+    <span class="who-label">אני:</span>
+    <div id="who-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  </div>
+
+  <div class="alert">
+    <i class="ti ti-alert-triangle"></i>
+    ילד אחד אלרגי לבוטנים — ללא במבה, ללא חמאת בוטנים. לקחת אפי-פן!
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="sn" id="sc">0</div><div class="sl">שובצו</div></div>
+    <div class="stat"><div class="sn" id="tc">0</div><div class="sl">סה"כ</div></div>
+    <div class="stat"><div class="sn" id="lc">0</div><div class="sl">נותר</div></div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-top"><span>התקדמות</span><span id="pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+  </div>
+
+  <div id="secs"></div>
+
+  <div class="summary-wrap">
+    <div class="summary-head"><i class="ti ti-users"></i> סיכום — מי מביא מה</div>
+    <div id="summary-body"></div>
+  </div>
+
+  <button class="reset" onclick="confirmReset()"><i class="ti ti-refresh"></i> איפוס הכל</button>
+</div>
+
+<script>
+const PEOPLE=[
+  {name:"רועי",      color:"#534AB7",bg:"#EEEDFE"},
+  {name:"אור",       color:"#0F6E56",bg:"#E1F5EE"},
+  {name:"שי",        color:"#185FA5",bg:"#E6F1FB"},
+  {name:"ירין",      color:"#993556",bg:"#FBEAF0"},
+  {name:"גיא",       color:"#BA7517",bg:"#FAEEDA"},
+  {name:"רועי קורן", color:"#3B6D11",bg:"#EAF3DE"},
+];
+
+const DEFAULT_SECTIONS=[
+  {id:"meat",icon:"ti-meat",title:"בשר וגריל",items:[
+    {t:"אנטריקוט",q:"1.2 ק\"ג"},{t:"נקניקיות",q:"500 גר'"},{t:"נתחים מעניינים",q:"לפי בחירה"},{t:"וואגיו A5",q:"",wagyu:true},
+    {t:"מרינדה (שמן זית, שום, רוזמרין)",q:""},{t:"גחלים",q:"2 שקים"},{t:"מנגל",q:""},{t:"נייר עיתון להצתה",q:""},{t:"מציתים",q:"x2"},{t:"נייר כסף",q:"גליל"},
+  ]},
+  {id:"shak",icon:"ti-egg",title:"שקשוקה – ארוחת בוקר",items:[
+    {t:"ביצים",q:"18 יח'"},{t:"עגבניות מרוסקות",q:"2 קופסאות"},{t:"פלפלים אדומים",q:"3 יח'"},{t:"בצל",q:"2 יח'"},
+    {t:"שמן זית",q:""},{t:"פפריקה, כמון, מלח, פלפל",q:""},{t:"לחם / פיתות לטבילה",q:""},{t:"גבינה צהובה מגוררת",q:""},
+    {t:"מחבת לשקשוקה + מכסה",q:""},{t:"כירת גז",q:""},{t:"פקל קפה",q:""},{t:"קורנפלקס לילדים לבוקר",q:""},
+  ]},
+  {id:"snacks",icon:"ti-candy",title:"חטיפים וממתקים",items:[
+    {t:"ביסלי",q:"5 יח'"},{t:"פריכיות אורז",q:""},{t:"קרקרים / מלוחים",q:""},{t:"מרשמלו לצלייה",q:""},
+    {t:"שוקולד (ללא בוטנים)",w:"בדוק תווית!"},{t:"עוגיות / ויפל (ללא בוטנים)",w:"בדוק תווית!"},
+  ]},
+  {id:"fruit",icon:"ti-apple",title:"פירות וירקות",items:[
+    {t:"תפוחים",q:"6 יח'"},{t:"ענבים",q:"500 גר'"},{t:"בננות",q:"6 יח'"},{t:"מלפפונים",q:"4 יח'"},{t:"עגבניות שרי",q:""},{t:"לימונים",q:"3 יח'"},
+  ]},
+  {id:"drinks",icon:"ti-bottle",title:"משקאות",items:[
+    {t:"מים – בקבוקים גדולים",q:"12 ל'"},{t:"מיצים קטנים לילדים",q:"x10"},{t:"שתייה קלה",q:"6 פחיות"},{t:"קפה + סוכר",q:""},{t:"תה",q:""},{t:"חלב",q:"1 ל'"},
+  ]},
+  {id:"alc",icon:"ti-glass-full",title:"אלכוהול",items:[
+    {t:"בירה",q:"24 פחיות"},{t:"יין לבן / רוזה",q:"2 בקבוקים"},{t:"וויסקי / ערק",q:"לפי טעם"},{t:"כוסות פלסטיק לאלכוהול",q:"x20"},
+  ]},
+  {id:"cook",icon:"ti-tool-kitchen-2",title:"כלי בישול",items:[
+    {t:"סיר לקפה / תה",q:""},{t:"כף עץ + מרית",q:""},{t:"סכין שף + קרש חיתוך",q:""},{t:"פותחן בקבוקים / שימורים",q:""},{t:"קערות ערבוב",q:"x2"},{t:"מגבות נייר",q:""},
+  ]},
+  {id:"serve",icon:"ti-bowl",title:"כלי הגשה ואכילה",items:[
+    {t:"צלחות חד פעמי גדולות",q:"x25"},{t:"צלחות קטנות / קערות",q:"x25"},{t:"כוסות פלסטיק",q:"x30"},{t:'סכו"ם חד פעמי',q:"x25"},{t:"ניילון נצמד + שקיות",q:""},{t:"שקיות זבל גדולות",q:"x5"},{t:"מפיות",q:""},
+  ]},
+  {id:"cond",icon:"ti-sauce",title:"תבלינים ורטבים",items:[
+    {t:"מלח גס",q:""},{t:"פלפל שחור",q:""},{t:"מרינדה / תבלין גריל מוכן",q:""},{t:"חרדל + קטשופ",q:""},{t:"חומוס / טחינה",q:""},{t:"לחמניות לנקניקיות",q:"x10"},
+  ]},
+];
+
+let sections=JSON.parse(JSON.stringify(DEFAULT_SECTIONS));
+let owners={};
+let myPersonIdx=null;
+let openSecs={meat:true};
+let ws=null;
+let reconnectTimer=null;
+
+function gk(sid,i){return sid+'__'+i;}
+
+function setSyncStatus(state,label,time){
+  document.getElementById('sync-dot').className='sync-dot '+state;
+  document.getElementById('sync-label').textContent=label;
+  document.getElementById('sync-time').textContent=time||'';
+}
+
+function connectWS(){
+  const proto=location.protocol==='https:'?'wss:':'ws:';
+  ws=new WebSocket(proto+'//'+location.host);
+
+  ws.onopen=()=>{
+    setSyncStatus('live','מחובר ומסונכרן','');
+    if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
+  };
+
+  ws.onmessage=(e)=>{
+    const msg=JSON.parse(e.data);
+    if(msg.type==='init'||msg.type==='update'){
+      sections=msg.data.sections;
+      owners=msg.data.owners||{};
+      const d=new Date();
+      setSyncStatus('live','מסונכרן',d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}));
+      render();
+    }
+  };
+
+  ws.onclose=()=>{
+    setSyncStatus('err','מנותק — מתחבר מחדש...','');
+    reconnectTimer=setTimeout(connectWS,3000);
+  };
+
+  ws.onerror=()=>{
+    setSyncStatus('err','שגיאת חיבור','');
+  };
+}
+
+function sendUpdate(){
+  if(ws&&ws.readyState===WebSocket.OPEN){
+    ws.send(JSON.stringify({type:'update',data:{sections,owners}}));
+  }
+}
+
+function setMe(pi){myPersonIdx=myPersonIdx===pi?null:pi;renderWho();render();}
+
+function renderWho(){
+  document.getElementById('who-btns').innerHTML=PEOPLE.map((p,pi)=>{
+    const active=myPersonIdx===pi;
+    const style=active?`background:${p.color};border-color:${p.color};color:#fff`:'';
+    return `<button class="who-btn${active?' active':''}" style="${style}" onclick="setMe(${pi})">${p.name}</button>`;
+  }).join('');
+}
+
+function toggleOwner(sid,i){
+  if(myPersonIdx===null){alert('קודם בחר את השם שלך למעלה!');return;}
+  const k=gk(sid,i);
+  if(owners[k]===myPersonIdx)delete owners[k];
+  else owners[k]=myPersonIdx;
+  render();
+  sendUpdate();
+}
+
+function toggleSec(id){openSecs[id]=!openSecs[id];render();}
+
+function deleteItem(sid,iIdx){
+  const newO={};
+  Object.keys(owners).forEach(k=>{
+    if(!k.startsWith(sid+'__')){newO[k]=owners[k];return;}
+    const idx=parseInt(k.split('__')[1]);
+    if(idx===iIdx)return;
+    newO[sid+'__'+(idx>iIdx?idx-1:idx)]=owners[k];
+  });
+  owners=newO;
+  sections.find(s=>s.id===sid).items.splice(iIdx,1);
+  render();
+  sendUpdate();
+}
+
+function addItem(sid){
+  const nEl=document.getElementById('an-'+sid);
+  const qEl=document.getElementById('aq-'+sid);
+  const name=nEl.value.trim();
+  if(!name)return;
+  sections.find(s=>s.id===sid).items.push({t:name,q:qEl.value.trim()});
+  nEl.value='';qEl.value='';
+  openSecs[sid]=true;
+  render();
+  sendUpdate();
+}
+
+function hak(e,sid){if(e.key==='Enter')addItem(sid);}
+
+function confirmReset(){
+  if(!confirm('לאפס את כל השיבוצים?'))return;
+  owners={};render();sendUpdate();
+}
+
+function render(){
+  renderWho();
+  const el=document.getElementById('secs');
+  el.innerHTML='';
+  sections.forEach(sec=>{
+    const assigned=sec.items.filter((_,i)=>owners[gk(sec.id,i)]!==undefined).length;
+    const open=!!openSecs[sec.id];
+    const div=document.createElement('div');
+    div.className='sec';
+    const itemsHtml=sec.items.map((it,i)=>{
+      const k=gk(sec.id,i);
+      const oi=owners[k];
+      const has=oi!==undefined;
+      const p=has?PEOPLE[oi]:null;
+      const isMine=has&&oi===myPersonIdx;
+      const action=has
+        ?`<button class="owner-chip" style="background:${p.color}" onclick="toggleOwner('${sec.id}',${i})">${isMine?'✓ אני מביא':'מביא: '+p.name}</button>`
+        :`<button class="take-btn" onclick="toggleOwner('${sec.id}',${i})">+ אני מביא</button>`;
+      return `<div class="item">
+        <div class="cb${has?' on':''}"><i class="ti ti-check"></i></div>
+        <span class="it${has?' done':''}">${it.t}</span>
+        ${it.q?`<span class="qty">${it.q}</span>`:''}
+        ${it.w?`<span class="warn"><i class="ti ti-alert-triangle" style="font-size:11px"></i> ${it.w}</span>`:''}
+        ${it.wagyu?`<span class="wagyu"><i class="ti ti-star" style="font-size:11px"></i> פרמיום</span>`:''}
+        <button class="del-btn" onclick="deleteItem('${sec.id}',${i})"><i class="ti ti-x"></i></button>
+        <div class="people-row">${action}</div>
+      </div>`;
+    }).join('');
+    div.innerHTML=`
+      <div class="sec-head" onclick="toggleSec('${sec.id}')">
+        <i class="ti ${sec.icon} sh-icon"></i>
+        <span class="sh-title">${sec.title}</span>
+        <span class="sh-badge">${assigned}/${sec.items.length}</span>
+        <i class="ti ti-chevron-down sh-chev${open?' open':''}"></i>
+      </div>
+      <div class="items${open?' open':''}">
+        ${itemsHtml}
+        <div class="add-row">
+          <i class="ti ti-plus" style="font-size:15px;color:#ccc"></i>
+          <input class="add-input" id="an-${sec.id}" placeholder="הוסף פריט..." onkeydown="hak(event,'${sec.id}')">
+          <input class="add-qty" id="aq-${sec.id}" placeholder="כמות" onkeydown="hak(event,'${sec.id}')">
+          <button class="add-ok" onclick="addItem('${sec.id}')">הוסף</button>
+        </div>
+      </div>`;
+    el.appendChild(div);
+  });
+  updateStats();
+  renderSummary();
+}
+
+function updateStats(){
+  const total=sections.reduce((s,sec)=>s+sec.items.length,0);
+  const done=Object.keys(owners).length;
+  document.getElementById('sc').textContent=done;
+  document.getElementById('tc').textContent=total;
+  document.getElementById('lc').textContent=total-done;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('pct').textContent=pct+'%';
+  document.getElementById('pf').style.width=pct+'%';
+}
+
+function renderSummary(){
+  let html='';let any=false;
+  PEOPLE.forEach((p,pi)=>{
+    const myItems=[];
+    sections.forEach(sec=>sec.items.forEach((it,i)=>{if(owners[gk(sec.id,i)]===pi)myItems.push(it.t);}));
+    if(myItems.length>0){
+      any=true;
+      const ini=p.name.split(' ').map(w=>w[0]).join('');
+      html+=`<div class="person-block">
+        <div class="pname">
+          <div class="pavatar" style="background:${p.bg};color:${p.color}">${ini}</div>
+          <span style="color:${p.color};font-weight:500">${p.name}</span>
+          <span style="font-size:12px;color:#aaa">(${myItems.length} פריטים)</span>
+        </div>
+        <div class="pitems">${myItems.map(t=>`<span class="pitag">${t}</span>`).join('')}</div>
+      </div>`;
+    }
+  });
+  document.getElementById('summary-body').innerHTML=any?html:`<div class="nobody">עדיין אף אחד לא סימן — תתחילו לחלק!</div>`;
+}
+
+connectWS();
+render();
+</script>
+</body>
+</html>
